@@ -1,0 +1,22 @@
+BEATCRAFTER INSTRUMENT - Windows x64 / VST3
+Basis: BeatCrafter 0.1.1 von InnerMost47 (MIT)
+Original: https://github.com/innermost47/beatcrafter
+Original-Commit: 1cea9785aaf63b4281a1f3d50869f06e76578ee5
+
+Installation (nur nach erfolgreichem Windows-Build):
+1. Vollständigen Ordner "BeatCrafter Instrument.vst3" nach
+   C:\Program Files\Common Files\VST3\ kopieren.
+2. Fender Studio Pro starten / VST3 neu scannen.
+3. BeatCrafter Instrument auf eine Instrumentenspur laden.
+4. Drum-VST (z.B. Superior Drummer 3) auf eine zweite Instrumentenspur laden.
+5. MIDI-Eingang dieser zweiten Spur auf BeatCrafter Instrument stellen,
+   MIDI-Kanal 10 oder Alle wählen, Monitoring aktivieren.
+6. DAW-Wiedergabe starten. BeatCrafter liefert selbst kein Audio.
+
+Änderungen: Instrument-Kategorie statt MIDI-Effekt, MIDI-In/Out bleiben aktiv.
+Eigener Plugin-Code BCi1, eigenständiger Name und Bundle-ID; koexistiert mit Original.
+Die Pattern-Engine, MIDI-Noten, GUI und übrige Funktionalität wurden nicht geändert.
+Hinweis: Die Timing-Implementierung stammt unverändert aus dem Original und ist
+nicht als samplegenau verifiziert. Studio-Pro-Praxistest weiterhin erforderlich.
+
+Der mitgelieferte HOST-TEST.txt dokumentiert den ausgefuehrten Windows-Hosttest.

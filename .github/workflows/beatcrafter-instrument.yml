@@ -1,0 +1,58 @@
+name: BeatCrafter Instrument - isolated Windows x64 build
+on:
+  push:
+    branches: [beatcrafter-instrument-build-20261221]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: innermost47/beatcrafter
+          ref: 1cea9785aaf63b4281a1f3d50869f06e76578ee5
+          path: upstream
+          persist-credentials: false
+      - name: Apply exact instrument variant
+        shell: pwsh
+        run: |
+          Copy-Item overlay/CMakeLists.txt upstream/CMakeLists.txt -Force
+          Copy-Item overlay/src/PluginProcessor.h upstream/src/PluginProcessor.h -Force
+          New-Item -ItemType Directory -Force upstream/tests | Out-Null
+          Copy-Item overlay/tests/Vst3Smoke.cpp upstream/tests/Vst3Smoke.cpp -Force
+          Copy-Item overlay/START-HERE.txt upstream/START-HERE.txt -Force
+          git -C upstream rev-parse HEAD
+      - uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+      - name: Configure CMake
+        working-directory: upstream
+        run: cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBEATCRAFTER_BUILD_HOST_TEST=ON
+      - name: Build Windows VST3 and host test
+        working-directory: upstream
+        run: cmake --build build --config Release --target BeatCrafter_VST3 BeatCrafterVst3Smoke --parallel 3
+      - name: Verify actual VST3 in independent JUCE host
+        shell: pwsh
+        run: |
+          $bundle = Get-ChildItem upstream/build/BeatCrafter_artefacts/Release/VST3 -Directory -Filter '*.vst3' | Select-Object -First 1
+          $tester = Get-ChildItem upstream/build/BeatCrafterVst3Smoke_artefacts/Release -Recurse -File -Filter '*.exe' | Select-Object -First 1
+          if (!$bundle -or !$tester) { throw 'VST3 or host test not found' }
+          & $tester.FullName $bundle.FullName | Tee-Object -FilePath 'HOST-TEST.txt'
+          if ($LASTEXITCODE -ne 0) { throw 'VST3 host smoke test failed' }
+      - name: Package complete VST3
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force package | Out-Null
+          Copy-Item 'upstream/build/BeatCrafter_artefacts/Release/VST3/*' package -Recurse
+          Copy-Item upstream/LICENSE,upstream/START-HERE.txt,HOST-TEST.txt package
+          "Upstream: 1cea9785aaf63b4281a1f3d50869f06e76578ee5`nOverlay: $env:GITHUB_SHA" | Set-Content package/SOURCE-REVISION.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BeatCrafter-Instrument-Windows-x64
+          path: package/
+          if-no-files-found: error
